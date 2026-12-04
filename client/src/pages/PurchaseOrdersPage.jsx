@@ -1,14 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Layout, { useFeedback } from '../components/Layout.jsx';
 import Pagination, { usePagination } from '../components/Pagination.jsx';
-import TableActionMenu from '../components/TableActionMenu.jsx';
 import { api, formatPeso, getNextCode } from '../services/api.js';
-
-const PO_ACTIONS = [
-  { key: 'edit', label: 'Edit', icon: 'fas fa-edit', variant: 'primary' },
-  { key: 'print', label: 'Print', icon: 'fas fa-print', variant: 'success' },
-  { key: 'delete', label: 'Delete', icon: 'fas fa-trash', variant: 'danger' }
-];
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -21,7 +14,6 @@ export default function PurchaseOrdersPage() {
   const [supplierFilter, setSupplierFilter] = useState('All');
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [actionMode, setActionMode] = useState(null);
   const [form, setForm] = useState({
     po_no: '',
     supplier_name: '',
@@ -65,7 +57,7 @@ export default function PurchaseOrdersPage() {
   const openCreate = () => {
     setEditing(null);
     setForm({
-      po_no: getNextCode(orders, 'po_no', 'PO-', 4),
+      po_no: getNextCode(orders, 'po_no', 'JO-', 4),
       supplier_name: suppliers[0]?.company_name || 'ABC Furniture',
       order_date: today(),
       expected_delivery: today(),
@@ -98,20 +90,21 @@ export default function PurchaseOrdersPage() {
     };
     if (editing) {
       await api.updatePurchaseOrder(editing.id, payload);
-      notify('Purchase order updated.');
+      notify('Job order updated.');
     } else {
       await api.createPurchaseOrder(payload);
-      notify('Purchase order created.');
+      notify('Job order created.');
     }
     setShowModal(false);
     await load();
   };
 
   const handleDelete = async (id) => {
-    const ok = await confirmAction({ message: 'Are you sure you want to delete this purchase order?' });
+    const ok = await confirmAction({ message: 'Are you sure you want to delete this job order?' });
     if (!ok) return;
     await api.deletePurchaseOrder(id);
-    notify('Purchase order deleted.');
+    setShowModal(false);
+    notify('Job order deleted.');
     await load();
   };
 
@@ -136,26 +129,21 @@ export default function PurchaseOrdersPage() {
 
   return (
     <Layout
-      title="Purchase Orders"
+      title="Job Orders"
       searchValue={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search Purchase Order"
+      searchPlaceholder="Search Job Order"
       filters={pageFilters}
     >
       {error && <div className="alert alert-warning">{error}</div>}
 
       <div className="card mt-4 p-4">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-          <h4 className="mb-0">Purchase Order List</h4>
+          <h4 className="mb-0">Job Order List</h4>
           <div className="d-flex flex-wrap align-items-center gap-2">
-            <TableActionMenu
-              mode={actionMode}
-              onModeChange={setActionMode}
-              actions={PO_ACTIONS}
-            />
             <button className="btn btn-maroon" onClick={openCreate}>
               <i className="fas fa-plus me-2" />
-              Create Purchase Order
+              Create Job Order
             </button>
           </div>
         </div>
@@ -164,7 +152,7 @@ export default function PurchaseOrdersPage() {
           <table className="table table-hover">
             <thead>
               <tr>
-                <th>PO No.</th>
+                <th>JO No.</th>
                 <th>Supplier</th>
                 <th>Order Date</th>
                 <th>Expected Delivery</th>
@@ -183,12 +171,8 @@ export default function PurchaseOrdersPage() {
                 return (
                   <tr
                     key={po.id}
-                    className={actionMode ? `table-row-action table-row-action-${actionMode}` : ''}
-                    onClick={() => {
-                      if (actionMode === 'edit') openEdit(po);
-                      else if (actionMode === 'print') window.print();
-                      else if (actionMode === 'delete') handleDelete(po.id);
-                    }}
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => openEdit(po)}
                   >
                     <td>{po.po_no}</td>
                     <td>{po.supplier_name}</td>
@@ -211,14 +195,14 @@ export default function PurchaseOrdersPage() {
         <div className="modal-backdrop-custom">
           <div className="modal-card-custom">
             <div className="d-flex justify-content-between align-items-center mb-3">
-              <h5 className="mb-0">{editing ? 'Edit Purchase Order' : 'Create Purchase Order'}</h5>
+              <h5 className="mb-0">{editing ? 'Edit Job Order' : 'Create Job Order'}</h5>
               <button type="button" className="btn-close" onClick={() => setShowModal(false)} />
             </div>
             <form onSubmit={handleSave}>
               <div className="row g-3">
                 {editing && (
                   <div className="col-md-6">
-                    <label className="form-label">PO No.</label>
+                    <label className="form-label">JO No.</label>
                     <input className="form-control bg-light" value={form.po_no} readOnly disabled />
                   </div>
                 )}
@@ -287,7 +271,25 @@ export default function PurchaseOrdersPage() {
                   />
                 </div>
               </div>
-              <div className="d-flex justify-content-end gap-2 mt-4">
+              <div className="d-flex justify-content-end align-items-center gap-2 mt-4">
+                {editing && (
+                  <div className="d-flex gap-2 me-auto">
+                    <button
+                      type="button"
+                      className="btn btn-outline-danger"
+                      onClick={() => handleDelete(editing.id)}
+                    >
+                      <i className="fas fa-trash me-1" /> Delete
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline-secondary"
+                      onClick={() => window.print()}
+                    >
+                      <i className="fas fa-print me-1" /> Print
+                    </button>
+                  </div>
+                )}
                 <button
                   type="button"
                   className="btn btn-secondary"
@@ -296,7 +298,7 @@ export default function PurchaseOrdersPage() {
                   Cancel
                 </button>
                 <button type="submit" className="btn btn-maroon">
-                  Save Purchase Order
+                  Save Job Order
                 </button>
               </div>
             </form>

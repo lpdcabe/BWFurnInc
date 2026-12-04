@@ -1,13 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Layout, { useFeedback } from '../components/Layout.jsx';
 import Pagination, { usePagination } from '../components/Pagination.jsx';
-import TableActionMenu from '../components/TableActionMenu.jsx';
 import { api, getNextCode } from '../services/api.js';
-
-const SUPPLIER_ACTIONS = [
-  { key: 'edit', label: 'Edit', icon: 'fas fa-edit', variant: 'primary' },
-  { key: 'delete', label: 'Delete', icon: 'fas fa-trash', variant: 'danger' }
-];
 
 const EMPTY = {
   code: '',
@@ -26,7 +20,6 @@ export default function SuppliersPage() {
   const [statusFilter, setStatusFilter] = useState('All');
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [actionMode, setActionMode] = useState(null);
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState('');
 
@@ -109,11 +102,6 @@ export default function SuppliersPage() {
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <h4 className="mb-0">Supplier Directory</h4>
           <div className="d-flex flex-wrap align-items-center gap-2">
-            <TableActionMenu
-              mode={actionMode}
-              onModeChange={setActionMode}
-              actions={SUPPLIER_ACTIONS}
-            />
             <button className="btn btn-maroon" onClick={() => openModal()}>
               <i className="fas fa-plus me-2" />
               Add Supplier
@@ -138,11 +126,8 @@ export default function SuppliersPage() {
               {pg.paginatedItems.map((s) => (
                 <tr
                   key={s.id}
-                  className={actionMode ? `table-row-action table-row-action-${actionMode}` : ''}
-                  onClick={() => {
-                    if (actionMode === 'edit') openModal(s);
-                    else if (actionMode === 'delete') handleDelete(s.id);
-                  }}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => openModal(s)}
                 >
                   <td>{s.code}</td>
                   <td>{s.company_name}</td>
@@ -236,7 +221,19 @@ export default function SuppliersPage() {
                   />
                 </div>
               </div>
-              <div className="d-flex justify-content-end gap-2 mt-4">
+              <div className="d-flex justify-content-end align-items-center gap-2 mt-4">
+                {editing && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-danger me-auto"
+                    onClick={async () => {
+                      await handleDelete(editing.id);
+                      setShowModal(false);
+                    }}
+                  >
+                    <i className="fas fa-trash me-1" /> Delete
+                  </button>
+                )}
                 <button
                   type="button"
                   className="btn btn-secondary"

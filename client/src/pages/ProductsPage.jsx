@@ -2,13 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Layout, { useFeedback } from '../components/Layout.jsx';
 import ProductModal from '../components/ProductModal.jsx';
 import Pagination, { usePagination } from '../components/Pagination.jsx';
-import TableActionMenu from '../components/TableActionMenu.jsx';
 import { api, formatPeso, getStockBadge } from '../services/api.js';
-
-const PRODUCT_ACTIONS = [
-  { key: 'edit', label: 'Edit', icon: 'fas fa-edit', variant: 'primary' },
-  { key: 'delete', label: 'Delete', icon: 'fas fa-trash', variant: 'danger' }
-];
 
 export default function ProductsPage() {
   const { notify, confirmAction } = useFeedback();
@@ -19,7 +13,6 @@ export default function ProductsPage() {
   const [statusFilter, setStatusFilter] = useState('All');
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [actionMode, setActionMode] = useState(null);
   const [error, setError] = useState('');
 
   const loadData = async () => {
@@ -72,6 +65,7 @@ export default function ProductsPage() {
     const ok = await confirmAction({ message: 'Are you sure you want to delete this product?' });
     if (!ok) return;
     await api.deleteProduct(id);
+    setShowModal(false);
     notify('Product deleted.');
     await loadData();
   };
@@ -103,11 +97,6 @@ export default function ProductsPage() {
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <h4 className="mb-0">Furniture Products</h4>
           <div className="d-flex flex-wrap align-items-center gap-2">
-            <TableActionMenu
-              mode={actionMode}
-              onModeChange={setActionMode}
-              actions={PRODUCT_ACTIONS}
-            />
             <button
               className="btn btn-maroon"
               onClick={() => {
@@ -142,14 +131,10 @@ export default function ProductsPage() {
                 return (
                   <tr
                     key={p.id}
-                    className={actionMode ? `table-row-action table-row-action-${actionMode}` : ''}
+                    style={{ cursor: 'pointer' }}
                     onClick={() => {
-                      if (actionMode === 'edit') {
-                        setEditing(p);
-                        setShowModal(true);
-                      } else if (actionMode === 'delete') {
-                        handleDelete(p.id);
-                      }
+                      setEditing(p);
+                      setShowModal(true);
                     }}
                   >
                     <td>{p.code}</td>
@@ -186,6 +171,7 @@ export default function ProductsPage() {
         suppliers={suppliers}
         onClose={() => setShowModal(false)}
         onSave={handleSave}
+        onDelete={handleDelete}
       />
     </Layout>
   );

@@ -282,18 +282,18 @@ function getStepsForRoute(pathname) {
     ],
     '/purchase-orders': [
       {
-        selector: '.app-header-controls',
-        title: 'Search & Filter POs',
-        description: 'Filter Purchase Orders by Supplier or Status (Approved, Pending, Cancelled).'
+        selector: '.page-title-controls',
+        title: 'Search & Filter Job Orders',
+        description: 'Filter Job Orders by Supplier or Status (Approved, Pending, Cancelled).'
       },
       {
         selector: '.page-body .btn-maroon',
-        title: 'Create Purchase Order',
-        description: 'Create a new PO with an auto-generated PO number.'
+        title: 'Create Job Order',
+        description: 'Create a new Job Order with an auto-generated JO number.'
       },
       {
         selector: '.page-body .table',
-        title: 'Purchase Order List',
+        title: 'Job Order List',
         description: 'Review order dates, expected deliveries, totals, and approval status.'
       },
       {
@@ -305,7 +305,7 @@ function getStepsForRoute(pathname) {
       {
         selector: '.pagination-controls',
         title: 'Table Pagination',
-        description: 'Browse Purchase Orders 10 rows per page.'
+        description: 'Browse Job Orders 10 rows per page.'
       }
     ],
     '/receiving': [
@@ -318,7 +318,7 @@ function getStepsForRoute(pathname) {
         selector: '.page-body .btn-maroon',
         title: 'Receive Goods',
         description:
-          'Select an Approved Purchase Order to preview its details and auto-fill the supplier before saving.'
+          'Select an Approved Job Order to preview its details and auto-fill the supplier before saving.'
       },
       {
         selector: '.page-body .table',

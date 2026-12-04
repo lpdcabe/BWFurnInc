@@ -6,13 +6,13 @@ const NAV_ITEMS = [
   { to: '/dashboard', icon: 'fa-home', label: 'Dashboard' },
   { to: '/products', icon: 'fa-couch', label: 'Products' },
   { to: '/inventory', icon: 'fa-boxes', label: 'Inventory' },
+  { to: '/abc-analysis', icon: 'fa-chart-pie', label: 'ABC Analysis' },
+  { to: '/purchase-orders', icon: 'fa-file-invoice', label: 'Job Orders' },
+  { to: '/receiving', icon: 'fa-dolly', label: 'Receiving' },
+  { to: '/delivery', icon: 'fa-truck-ramp-box', label: 'Delivery' },
   { to: '/suppliers', icon: 'fa-truck', label: 'Suppliers' },
   { to: '/customers', icon: 'fa-users', label: 'Customers' },
-  { to: '/purchase-orders', icon: 'fa-file-invoice', label: 'Purchase Orders' },
-  { to: '/receiving', icon: 'fa-dolly', label: 'Goods Receiving' },
-  { to: '/delivery', icon: 'fa-truck-ramp-box', label: 'Delivery Receipts' },
-  { to: '/reports', icon: 'fa-chart-line', label: 'Reports' },
-  { to: '/abc-analysis', icon: 'fa-chart-pie', label: 'ABC Analysis' }
+  { to: '/reports', icon: 'fa-chart-line', label: 'Reports' }
 ];
 
 const HeaderContext = createContext(null);
@@ -126,42 +126,11 @@ export function AppShell() {
   return (
     <FeedbackContext.Provider value={{ notify, confirmAction }}>
       <HeaderContext.Provider value={setHeader}>
-      <div className="wrapper">
-        {mobileNavOpen && (
-          <div
-            className="sidebar-backdrop"
-            onClick={() => setMobileNavOpen(false)}
-          />
-        )}
-
-        <aside className={`sidebar ${mobileNavOpen ? 'mobile-open' : ''}`}>
-          <div className="logo">
-            <img src="/assets/ICON.jpg" className="logo-img" alt="BWFurn Inc Logo" />
-            <div className="logo-text">
-              <h3>BWFURN INC</h3>
-              <small>Furniture Inventory</small>
-            </div>
-          </div>
-
-          <ul>
-            {NAV_ITEMS.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  className={({ isActive }) => (isActive ? 'active' : '')}
-                  onClick={() => setMobileNavOpen(false)}
-                >
-                  <i className={`fas ${item.icon}`} />
-                  <span>{item.label}</span>
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </aside>
-
-        <main className="content">
-          <header className="app-header">
-            <div className="app-header-left">
+      <div className="app-shell-topnav">
+        {/* Single Unified Top Header */}
+        <header className="topnav-bar">
+          <div className="topnav-inner">
+            <div className="topnav-left">
               <button
                 type="button"
                 className="mobile-menu-btn"
@@ -170,12 +139,88 @@ export function AppShell() {
               >
                 <i className={`fas ${mobileNavOpen ? 'fa-times' : 'fa-bars'}`} />
               </button>
-              <h2 className="mb-0">{header.title}</h2>
+
+              <NavLink to="/dashboard" className="topnav-brand">
+                <img src="/assets/ICON.jpg" className="topnav-logo" alt="BWFurn Inc Logo" />
+                <span className="topnav-brand-name">BWFURN INC</span>
+              </NavLink>
             </div>
+
+            <nav className={`topnav-nav ${mobileNavOpen ? 'mobile-open' : ''}`} aria-label="Main navigation">
+              {NAV_ITEMS.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) => `topnav-link ${isActive ? 'active' : ''}`}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <i className={`fas ${item.icon}`} />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </nav>
+
+            <div className="topnav-right">
+              <div className="user-menu-wrapper" ref={menuRef}>
+                <button
+                  type="button"
+                  className="user-pill-btn"
+                  onClick={() => setMenuOpen((prev) => !prev)}
+                  aria-label="User menu"
+                >
+                  <span className="user-avatar-circle">{initial}</span>
+                  <span className="user-pill-name">{user.name || 'Admin'}</span>
+                  <i className="fas fa-chevron-down user-pill-caret" />
+                </button>
+
+                {menuOpen && (
+                  <div className="user-dropdown">
+                    <div className="user-dropdown-header">
+                      <div className="user-dropdown-name">{user.name || 'Admin'}</div>
+                      <div className="user-dropdown-email">
+                        {user.email || user.username}
+                      </div>
+                    </div>
+                    <div className="user-dropdown-divider" />
+                    <button
+                      type="button"
+                      className="user-dropdown-item"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        navigate('/settings');
+                      }}
+                    >
+                      <i className="fas fa-gear me-2" /> Settings
+                    </button>
+                    <button
+                      type="button"
+                      className="user-dropdown-item logout"
+                      onClick={handleLogout}
+                    >
+                      <i className="fas fa-right-from-bracket me-2" /> Log out
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {mobileNavOpen && (
+          <div
+            className="sidebar-backdrop"
+            onClick={() => setMobileNavOpen(false)}
+          />
+        )}
+
+        {/* Main Content Canvas */}
+        <main className="topnav-main">
+          <div className="page-title-bar">
+            <h1>{header.title}</h1>
 
             {((header.filters && header.filters.length > 0) ||
               typeof header.onSearchChange === 'function') && (
-              <div className="app-header-controls">
+              <div className="page-title-controls">
                 {header.filters && header.filters.length > 0 && (
                   <button
                     type="button"
@@ -205,48 +250,7 @@ export function AppShell() {
                 )}
               </div>
             )}
-
-            <div className="user-menu-wrapper" ref={menuRef}>
-                <button
-                  type="button"
-                  className="user-avatar-btn"
-                  onClick={() => setMenuOpen((prev) => !prev)}
-                  aria-label="User menu"
-                >
-                  {initial}
-                </button>
-
-                {menuOpen && (
-                  <div className="user-dropdown">
-                    <div className="user-dropdown-header">
-                      <div className="user-dropdown-name">{user.name || 'Admin'}</div>
-                      <div className="user-dropdown-email">
-                        {user.email || user.username}
-                      </div>
-                    </div>
-                    <div className="user-dropdown-divider" />
-                    <button
-                      type="button"
-                      className="user-dropdown-item"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        navigate('/settings');
-                      }}
-                    >
-                      Settings
-                    </button>
-                    <button
-                      type="button"
-                      className="user-dropdown-item logout"
-                      onClick={handleLogout}
-                    >
-                      Log out
-                    </button>
-                  </div>
-                )}
-              </div>
-          </header>
-
+          </div>
           <div className="page-body" ref={pageBodyRef}>
             <Outlet />
           </div>

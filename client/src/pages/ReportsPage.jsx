@@ -30,12 +30,12 @@ export default function ReportsPage() {
       datasets: [
         {
           label: 'Stock In',
-          backgroundColor: '#6B1020',
+          backgroundColor: '#2563eb',
           data: [120, 150, 170, 180, 210, 240, 230]
         },
         {
           label: 'Stock Out',
-          backgroundColor: '#d6a2ae',
+          backgroundColor: '#93c5fd',
           data: [80, 95, 110, 130, 160, 170, 180]
         }
       ]
@@ -53,7 +53,7 @@ export default function ReportsPage() {
             summary.lowStockCount || 0,
             summary.outOfStockCount || 0
           ],
-          backgroundColor: ['#6B1020', '#ffc107', '#dc3545']
+          backgroundColor: ['#2563eb', '#ffc107', '#dc3545']
         }
       ]
     }),

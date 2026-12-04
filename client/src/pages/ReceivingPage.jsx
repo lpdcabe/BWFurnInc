@@ -1,13 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Layout, { useFeedback } from '../components/Layout.jsx';
 import Pagination, { usePagination } from '../components/Pagination.jsx';
-import TableActionMenu from '../components/TableActionMenu.jsx';
 import { api, formatPeso, getNextCode } from '../services/api.js';
-
-const RECEIVING_ACTIONS = [
-  { key: 'edit', label: 'Edit', icon: 'fas fa-edit', variant: 'primary' },
-  { key: 'delete', label: 'Delete', icon: 'fas fa-trash', variant: 'danger' }
-];
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -21,7 +15,6 @@ export default function ReceivingPage() {
   const [statusFilter, setStatusFilter] = useState('All');
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [actionMode, setActionMode] = useState(null);
   const [form, setForm] = useState({
     receiving_no: 'GR-0001',
     date_received: today(),
@@ -172,11 +165,6 @@ export default function ReceivingPage() {
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <h4 className="mb-0">Receiving History</h4>
           <div className="d-flex flex-wrap align-items-center gap-2">
-            <TableActionMenu
-              mode={actionMode}
-              onModeChange={setActionMode}
-              actions={RECEIVING_ACTIONS}
-            />
             <button className="btn btn-maroon" onClick={() => openModal()}>
               <i className="fas fa-box-open me-2" />
               Receive Goods
@@ -189,7 +177,7 @@ export default function ReceivingPage() {
             <thead>
               <tr>
                 <th>Receiving No.</th>
-                <th>PO Number</th>
+                <th>JO Number</th>
                 <th>Supplier</th>
                 <th>Date</th>
                 <th>Condition</th>
@@ -200,11 +188,8 @@ export default function ReceivingPage() {
               {pg.paginatedItems.map((r) => (
                 <tr
                   key={r.id}
-                  className={actionMode ? `table-row-action table-row-action-${actionMode}` : ''}
-                  onClick={() => {
-                    if (actionMode === 'edit') openModal(r);
-                    else if (actionMode === 'delete') handleDelete(r.id);
-                  }}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => openModal(r)}
                 >
                   <td>{r.receiving_no}</td>
                   <td>{r.po_no}</td>
@@ -269,7 +254,7 @@ export default function ReceivingPage() {
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label">Purchase Order (Approved Only)</label>
+                  <label className="form-label">Job Order (Approved Only)</label>
                   <select
                     className="form-select"
                     required
@@ -277,7 +262,7 @@ export default function ReceivingPage() {
                     onChange={(e) => handlePoChange(e.target.value)}
                   >
                     {approvedPos.length === 0 && (
-                      <option value="">No approved purchase orders</option>
+                      <option value="">No approved job orders</option>
                     )}
                     {approvedPos.map((po) => (
                       <option key={po.id} value={po.po_no}>
@@ -310,7 +295,7 @@ export default function ReceivingPage() {
                       <div className="d-flex justify-content-between align-items-center mb-2">
                         <span className="fw-semibold text-dark small">
                           <i className="fas fa-file-invoice me-2 text-secondary" />
-                          Purchase Order Details ({selectedPo.po_no})
+                          Job Order Details ({selectedPo.po_no})
                         </span>
                         <span
                           className={`badge ${
@@ -386,7 +371,19 @@ export default function ReceivingPage() {
                 </div>
               </div>
 
-              <div className="d-flex justify-content-end gap-2 mt-4">
+              <div className="d-flex justify-content-end align-items-center gap-2 mt-4">
+                {editing && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-danger me-auto"
+                    onClick={async () => {
+                      await handleDelete(editing.id);
+                      setShowModal(false);
+                    }}
+                  >
+                    <i className="fas fa-trash me-1" /> Delete
+                  </button>
+                )}
                 <button
                   type="button"
                   className="btn btn-secondary"

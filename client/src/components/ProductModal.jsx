@@ -32,7 +32,8 @@ export default function ProductModal({
   products = [],
   suppliers = [],
   onClose,
-  onSave
+  onSave,
+  onDelete
 }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
@@ -209,7 +210,17 @@ export default function ProductModal({
             </div>
           </div>
 
-          <div className="d-flex justify-content-end gap-2 mt-4">
+          <div className="d-flex justify-content-end align-items-center gap-2 mt-4">
+            {initialData && onDelete && (
+              <button
+                type="button"
+                className="btn btn-outline-danger me-auto"
+                onClick={() => onDelete(initialData.id)}
+                disabled={saving}
+              >
+                <i className="fas fa-trash me-1" /> Delete
+              </button>
+            )}
             <button type="button" className="btn btn-secondary" onClick={onClose}>
               Cancel
             </button>

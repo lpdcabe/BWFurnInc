@@ -1,14 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Layout, { useFeedback } from '../components/Layout.jsx';
 import Pagination, { usePagination } from '../components/Pagination.jsx';
-import TableActionMenu from '../components/TableActionMenu.jsx';
 import { api, getNextCode } from '../services/api.js';
-
-const DELIVERY_ACTIONS = [
-  { key: 'edit', label: 'Edit', icon: 'fas fa-edit', variant: 'primary' },
-  { key: 'print', label: 'Print', icon: 'fas fa-print', variant: 'success' },
-  { key: 'delete', label: 'Delete', icon: 'fas fa-trash', variant: 'danger' }
-];
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -20,7 +13,6 @@ export default function DeliveryPage() {
   const [statusFilter, setStatusFilter] = useState('All');
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [actionMode, setActionMode] = useState(null);
   const [form, setForm] = useState({
     dr_no: 'DR-0001',
     delivery_date: today(),
@@ -133,11 +125,6 @@ export default function DeliveryPage() {
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <h4 className="mb-0">Delivery History</h4>
           <div className="d-flex flex-wrap align-items-center gap-2">
-            <TableActionMenu
-              mode={actionMode}
-              onModeChange={setActionMode}
-              actions={DELIVERY_ACTIONS}
-            />
             <button className="btn btn-maroon" onClick={() => openModal()}>
               <i className="fas fa-truck-fast me-2" />
               Create Delivery Receipt
@@ -167,12 +154,8 @@ export default function DeliveryPage() {
                 return (
                   <tr
                     key={dr.id}
-                    className={actionMode ? `table-row-action table-row-action-${actionMode}` : ''}
-                    onClick={() => {
-                      if (actionMode === 'edit') openModal(dr);
-                      else if (actionMode === 'print') window.print();
-                      else if (actionMode === 'delete') handleDelete(dr.id);
-                    }}
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => openModal(dr)}
                   >
                     <td>{dr.dr_no}</td>
                     <td>{dr.customer_name}</td>
@@ -275,7 +258,28 @@ export default function DeliveryPage() {
                 </div>
               </div>
 
-              <div className="d-flex justify-content-end gap-2 mt-4">
+              <div className="d-flex justify-content-end align-items-center gap-2 mt-4">
+                {editing && (
+                  <div className="d-flex gap-2 me-auto">
+                    <button
+                      type="button"
+                      className="btn btn-outline-danger"
+                      onClick={async () => {
+                        await handleDelete(editing.id);
+                        setShowModal(false);
+                      }}
+                    >
+                      <i className="fas fa-trash me-1" /> Delete
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline-secondary"
+                      onClick={() => window.print()}
+                    >
+                      <i className="fas fa-print me-1" /> Print
+                    </button>
+                  </div>
+                )}
                 <button
                   type="button"
                   className="btn btn-secondary"

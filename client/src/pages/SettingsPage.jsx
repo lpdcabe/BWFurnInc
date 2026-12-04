@@ -88,7 +88,7 @@ export default function SettingsPage() {
         </div>
 
         <div className="col-lg-6">
-          <div className="card p-4">
+          <div className="card p-4 h-100">
             <h4>
               <i className="fas fa-user-shield me-2" />
               Administrator Account
@@ -124,11 +124,8 @@ export default function SettingsPage() {
             </button>
           </div>
         </div>
-      </div>
-
-      <div className="row mt-4 g-4">
-        <div className="col-12">
-          <div className="card p-4">
+        <div className="col-lg-6">
+          <div className="card p-4 h-100">
             <h4>
               <i className="fas fa-boxes me-2" />
               Inventory Settings
