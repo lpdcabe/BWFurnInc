@@ -18,12 +18,16 @@ export default function InventoryPage() {
   const [modalMode, setModalMode] = useState(null); // 'in' | 'out' | null
   const [editingTx, setEditingTx] = useState(null);
   const [importing, setImporting] = useState(false);
+  const [serviceLevelZ, setServiceLevelZ] = useState(
+    () => localStorage.getItem('bwfurn_service_level_z') || '1.65'
+  );
   const fileRef = useRef(null);
 
-  const loadAll = async () => {
+  const loadAll = async (zOverride) => {
+    const z = zOverride ?? serviceLevelZ;
     try {
       const [d, sups, custs, ins, outs] = await Promise.all([
-        api.dashboard(),
+        api.dashboard(z),
         api.getSuppliers(),
         api.getCustomers(),
         api.getStockIn(),
@@ -40,8 +44,8 @@ export default function InventoryPage() {
   };
 
   useEffect(() => {
-    loadAll();
-  }, []);
+    loadAll(serviceLevelZ);
+  }, [serviceLevelZ]);
 
   const products = dash?.products || [];
   const abcItems = dash?.abcItems || [];
@@ -80,7 +84,9 @@ export default function InventoryPage() {
   const belowReorder = useMemo(
     () =>
       abcItems.filter(
-        (i) => i.stock <= (i.computed_reorder_point ?? i.reorder_level ?? 10)
+        (i) =>
+          i.classification !== 'C' &&
+          i.stock <= (i.computed_reorder_point ?? i.reorder_level ?? 10)
       ),
     [abcItems]
   );
@@ -452,10 +458,31 @@ export default function InventoryPage() {
             <div>
               <h4 className="mb-0">Safety Stock Calculation</h4>
               <small className="text-muted">
-                Safety Stock = (Max Daily Demand × Max Lead Time) − (Avg Daily Demand × Avg Lead Time)
+                Safety Stock = Z × √(Lavg × σd² + davg² × σL²)
               </small>
             </div>
             <div className="d-flex flex-wrap align-items-center gap-2">
+              <div className="d-flex align-items-center gap-2">
+                <label className="small fw-semibold text-muted mb-0" htmlFor="service-level-z">
+                  Service Level:
+                </label>
+                <select
+                  id="service-level-z"
+                  className="form-select form-select-sm"
+                  style={{ width: 'auto' }}
+                  value={serviceLevelZ}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    localStorage.setItem('bwfurn_service_level_z', val);
+                    setServiceLevelZ(val);
+                  }}
+                >
+                  <option value="1.28">90% (Z = 1.28)</option>
+                  <option value="1.65">95% (Z = 1.65)</option>
+                  <option value="2.05">98% (Z = 2.05)</option>
+                  <option value="2.33">99% (Z = 2.33)</option>
+                </select>
+              </div>
               <input
                 ref={fileRef}
                 type="file"
@@ -583,6 +610,7 @@ export default function InventoryPage() {
                 <thead>
                   <tr>
                     <th>No.</th>
+                    <th>ABC</th>
                     <th>Category</th>
                     <th>Item Name</th>
                     <th>Size / Spec</th>
@@ -597,10 +625,14 @@ export default function InventoryPage() {
                 <tbody>
                   {pgReorder.paginatedItems.map((item) => {
                     const rop = item.computed_reorder_point ?? item.reorder_level ?? 0;
-                    const needsReorder = item.stock <= rop;
+                    const isClassC = item.classification === 'C';
+                    const needsReorder = !isClassC && item.stock <= rop;
                     return (
                       <tr key={item.id}>
                         <td>{item.no}</td>
+                        <td>
+                          <span className="badge bg-dark">{item.classification}</span>
+                        </td>
                         <td>{item.category}</td>
                         <td className="fw-semibold">{item.name}</td>
                         <td>{item.size_spec || '—'}</td>
@@ -608,20 +640,24 @@ export default function InventoryPage() {
                         <td>{item.avg_lead_time || 0}</td>
                         <td>{item.safety_stock || 0}</td>
                         <td>
-                          <span className="badge bg-dark">{rop}</span>
+                          <span className="badge bg-dark">{isClassC ? '—' : rop}</span>
                         </td>
                         <td>{item.stock}</td>
                         <td>
                           <span
                             className={`badge ${
-                              item.stock === 0
+                              isClassC
+                                ? 'bg-secondary'
+                                : item.stock <= 0
                                 ? 'bg-danger'
                                 : needsReorder
                                 ? 'bg-warning text-dark'
                                 : 'bg-success'
                             }`}
                           >
-                            {item.stock === 0
+                            {isClassC
+                              ? 'Order per Job Order'
+                              : item.stock <= 0
                               ? 'Out of Stock'
                               : needsReorder
                               ? 'Reorder Now'

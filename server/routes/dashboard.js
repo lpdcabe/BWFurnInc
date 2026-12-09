@@ -4,7 +4,7 @@ import { supabase, requireSupabase } from '../config/supabase.js';
 const router = express.Router();
 router.use(requireSupabase);
 
-router.get('/dashboard', async (_req, res) => {
+router.get('/dashboard', async (req, res) => {
   const [productsRes, suppliersRes, stockInRes, stockOutRes, poRes] = await Promise.all([
     supabase.from('products').select('*').order('code', { ascending: true }),
     supabase.from('suppliers').select('id, status'),
@@ -43,18 +43,30 @@ router.get('/dashboard', async (_req, res) => {
   const sorted = [...valued].sort((a, b) => b.annual_value - a.annual_value);
 
   let cumulative = 0;
+  const z = Number(req.query.z) || 1.65;
   const abcItems = sorted.map((p, idx) => {
     const pct = (p.annual_value / grandTotalValue) * 100;
     cumulative += pct;
     let classification = 'C';
-    if (cumulative <= 70) classification = 'A';
-    else if (cumulative <= 90) classification = 'B';
+    if (cumulative <= 80) classification = 'A';
+    else if (cumulative <= 95) classification = 'B';
 
     const maxDaily = Number(p.max_daily_demand || 0);
     const maxLead = Number(p.max_lead_time || 0);
     const avgDaily = Number(p.avg_daily_demand || 0);
     const avgLead = Number(p.avg_lead_time || 0);
-    const safety_stock = Math.max(0, Math.round(maxDaily * maxLead - avgDaily * avgLead));
+    const sigmaD =
+      p.std_daily_demand != null
+        ? Number(p.std_daily_demand)
+        : Math.max(0, (maxDaily - avgDaily) / 2);
+    const sigmaL =
+      p.std_lead_time != null
+        ? Number(p.std_lead_time)
+        : Math.max(0, (maxLead - avgLead) / 2);
+    const safety_stock = Math.max(
+      0,
+      Math.round(z * Math.sqrt(avgLead * sigmaD * sigmaD + avgDaily * avgDaily * sigmaL * sigmaL))
+    );
     const computed_reorder_point = Math.round(avgDaily * avgLead + safety_stock);
 
     return {
@@ -63,6 +75,9 @@ router.get('/dashboard', async (_req, res) => {
       contribution_pct: Number(pct.toFixed(1)),
       cumulative_pct: Number(cumulative.toFixed(1)),
       classification,
+      sigma_d: Number(sigmaD.toFixed(2)),
+      sigma_l: Number(sigmaL.toFixed(2)),
+      service_level_z: z,
       safety_stock,
       computed_reorder_point
     };

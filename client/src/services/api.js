@@ -18,7 +18,7 @@ async function request(path, options = {}) {
 export const api = {
   health: () => request('/health'),
   login: (body) => request('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
-  dashboard: () => request('/dashboard'),
+  dashboard: (z) => request(z ? `/dashboard?z=${encodeURIComponent(z)}` : '/dashboard'),
 
   // Products
   getProducts: () => request('/products'),
