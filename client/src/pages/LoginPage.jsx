@@ -99,7 +99,7 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <div className="login-footer">Aliyah F. Lopez | IE-401</div>
+            <div className="login-footer">Denise Montemayor | IE-401</div>
           </div>
         </div>
       </div>
